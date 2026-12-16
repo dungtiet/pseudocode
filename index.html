@@ -83,6 +83,11 @@ tr.chg td{background:var(--sel)}
 .ref{max-width:1320px;margin:auto;padding-block:22px 48px}
 .ref h2{font:700 28px/1.1 "Source Sans 3",sans-serif;margin:0 0 4px;color:var(--ink)}
 .ref>p{margin:0 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{font:700 21px "Source Sans 3",sans-serif;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-1px;padding:10px 16px 8px;color:var(--mute);cursor:pointer;min-height:44px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--teal)}
+.card p b{color:var(--ink)}
 .foot{max-width:1320px;margin:auto;padding-block:0 32px}
 .foot div{border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--text);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 .foot img{height:20px;width:auto;display:block;opacity:.85}
@@ -99,7 +104,6 @@ tr.chg td{background:var(--sel)}
 </style>
 </head>
 <body>
-
 <div class="strip"></div>
 <header class="pad">
   <div class="hwrap">
@@ -179,8 +183,12 @@ tr.chg td{background:var(--sel)}
   </div>
 </main>
 
-<section class="ref pad">
-  <h2>Quick reference</h2>
+<section class="ref pad" aria-label="Help">
+  <div class="tabs" role="tablist" aria-label="Help">
+    <button type="button" role="tab" id="tRef" aria-selected="true" aria-controls="pRef">Quick reference</button>
+    <button type="button" role="tab" id="tHow" aria-selected="false" aria-controls="pHow" tabindex="-1">How to use</button>
+  </div>
+  <div role="tabpanel" id="pRef" aria-labelledby="tRef">
   <p>The same statements EQAO uses, written the same way: commands in lowercase and variable names in bold. Your work saves in this browser automatically; use Save to keep a copy in Google Drive.</p>
   <div class="cards">
     <div class="panel card"><h3>Store a value</h3><pre>area = length * width</pre><p>A variable is created the first time it gets a value. No need to define it first.</p></div>
@@ -199,6 +207,20 @@ while balance > 0
     <div class="panel card"><h3>Predict first</h3><pre>width = 21
 perimeter = 2 * width</pre><p>Turn on Predict first to guess each value, output and true or false before the line runs. Loops ask twice per line, plus when the loop ends.</p></div>
     <div class="panel card"><h3>Good to know</h3><pre>width ≠ Width</pre><p>Names are case sensitive. Lines starting with # are notes the program skips.</p></div>
+  </div>
+  </div>
+  <div role="tabpanel" id="pHow" aria-labelledby="tHow" hidden>
+  <p>Work through these parts in order the first time. After that, jump to whatever you need.</p>
+  <div class="cards">
+    <div class="panel card"><h3>1. Get a program</h3><p>Pick one from <b>Examples</b>, sorted from Level 1 to Level 4+, or press <b>Clear program</b> and write your own. Your code saves in this browser automatically.</p></div>
+    <div class="panel card"><h3>2. Type your code</h3><p>Type in the editor, or click a button in the <b>Commands</b> panel to add a command for you. Press <b>Tab</b> to indent the lines inside if, else, repeat and while. Variable names show in bold.</p></div>
+    <div class="panel card"><h3>3. Run it</h3><p>Press <b>Run</b> (or Ctrl + Enter). Output appears in the <b>Console</b>. When the program asks for a value, type it in the console box and press Enter.</p></div>
+    <div class="panel card"><h3>4. Step through it</h3><p>Press <b>Step</b> to run one line at a time. The yellow line is about to run, and the <b>Variables</b> panel shows every value as it changes. <b>Stop</b> ends the program.</p></div>
+    <div class="panel card"><h3>5. Predict first</h3><p>Turn on <b>Predict first</b> to guess each value, output and true or false before the line runs. You see right away if you were correct, and your score shows at the end.</p></div>
+    <div class="panel card"><h3>6. Fix errors</h3><p>If something is wrong, that line is highlighted and the console explains the problem in plain words. Fix that line and press Run again.</p></div>
+    <div class="panel card"><h3>7. Keep your work</h3><p>Type a <b>Program name</b>, then press <b>Save</b> to download it as a file you can keep in Google Drive. <b>Load</b> opens a saved file, <b>Copy</b> copies your code and <b>New</b> starts over.</p></div>
+    <div class="panel card"><h3>8. Make it easier to see</h3><p>Press <b>High contrast</b> for white and yellow text on a black background. The sandbox remembers your choice next time.</p></div>
+  </div>
   </div>
 </section>
 
@@ -619,6 +641,12 @@ $('#bClr').onclick=()=>{const b=$('#bClr');
 let armed=null;
 $('#bNew').onclick=()=>{const b=$('#bNew');if(armed){clearTimeout(armed);armed=null;b.textContent='New';b.classList.remove('warn');stop();setCode('');pname.value='my program';con.replaceChildren();vars=Object.create(null);renderVars();note('Started a new program. Ctrl + Z brings back the old one.');save();return}
   b.textContent='Clear all code?';b.classList.add('warn');armed=setTimeout(()=>{armed=null;b.textContent='New';b.classList.remove('warn')},3000)};
+
+/* ---------- help tabs ---------- */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showTab(t,focus){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus();try{localStorage.setItem(KEY+'Tab',t.id)}catch(e){}}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length],true)}})});
+try{const k=localStorage.getItem(KEY+'Tab');const t=k&&document.getElementById(k);if(t)showTab(t)}catch(e){}
 
 /* ---------- boot ---------- */
 let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
