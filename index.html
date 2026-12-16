@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pseudocode Sandbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;background:#ffffff;--bg:#ffffff;--ink:#000000;--text:#000000;--mute:#555555;--line:#dcdcdc;--panel:#ffffff;--pal:#ffffff;--palink:var(--ink);--tile:#ffffff;--tileb:#000000;--tileink:#000000;--cmd:#d9eaff;--cmdb:#9cc0ec;--cmdink:#000000;--gob:#000000;--teal:#38bfa7;--tealtx:#000000;--link:#3e72c0;--sel:#d9eaff;--bar:#ffffff;--bar2:#ffffff;--barink:#000000;--barline:#dcdcdc;--go:#ffffff;--goink:#000000;--hl:#ffdd57;--bad:#ffd2d8;--con:#ffffff;--cink:#000000;--cin:#3e72c0;--cinb:#ffffff;--cerr:#b00020;--csys:#555555;--strip:linear-gradient(90deg,#56c1c8,#6dd0a0);--focus:#3e72c0;--plab:#5b2d90;--ok:#0a7a3a}
+
+:root.hc{color-scheme:dark;background:#000;--bg:#000;--ink:#fff;--text:#fff;--mute:#fff;--line:#fff;--panel:#000;--pal:#ffa500;--palink:#000;--tile:#000;--tileb:#fff;--tileink:#fff;--teal:#ffff00;--tealtx:#ffff00;--link:#ffff00;--sel:#0000ff;--bar:#000;--bar2:#000;--barink:#fff;--barline:#ffff00;--go:#ffff00;--goink:#000;--gob:#ffff00;--cmd:#000;--cmdb:#fff;--cmdink:#fff;--hl:#0000ff;--bad:#800080;--con:#000;--cink:#fff;--cin:#ffff00;--cinb:#000;--cerr:#ffff00;--csys:#fff;--strip:#ffff00;--focus:#ffff00;--plab:#ffff00;--ok:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.5 "Source Sans 3","Source Sans Pro",system-ui,sans-serif;overflow-x:clip}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.strip{height:calc(14px + env(safe-area-inset-top,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));background:var(--strip)}
+header{padding-top:18px;padding-bottom:6px}
+.hwrap{max-width:1320px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+h1{font:700 clamp(30px,4vw,40px)/1.05 "Source Sans 3",sans-serif;letter-spacing:-.01em;margin:0;color:var(--ink)}
+.sub{font-weight:600;font-size:20px;color:var(--tealtx);margin:2px 0 4px}
+header p{margin:0;max-width:60ch}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.file label{font-size:15px}
+.file input{font:16px "Source Sans 3",sans-serif;padding:7px 10px;border-radius:8px;border:1px solid var(--tileb);background:var(--panel);color:var(--ink);width:11em}
+.tb{font:600 16px "Source Sans 3",sans-serif;padding:8px 14px;border-radius:8px;border:1px solid var(--tileb);background:var(--tile);color:var(--tileink);cursor:pointer;min-height:42px}
+.tb.warn{background:#b00020;border-color:#b00020;color:#fff}
+#note{font-size:15px;color:var(--ink);min-height:1.4em;width:100%;text-align:right}
+main{max-width:1320px;margin:auto;padding-block:14px 8px;display:grid;gap:16px;grid-template-columns:210px minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.pal{background:var(--pal);color:var(--palink);padding:14px;position:sticky;top:12px}
+.pal h2{font:700 18px "Source Sans 3",sans-serif;margin:0;color:var(--palink)}
+.grp{margin-top:12px}.grp h3{font:600 15px "Source Sans 3",sans-serif;color:var(--palink);margin:0 0 6px}
+.cmd{display:block;width:100%;text-align:left;font:400 15px "Recursive",ui-monospace,monospace;color:var(--cmdink);background:var(--cmd);border:1px solid var(--cmdb);border-radius:8px;padding:8px 10px;margin-bottom:6px;cursor:pointer;min-height:42px}
+.cmd b,.card pre b{font-weight:700}.cmd:hover{border-color:var(--ink)}
+.cmd small{display:block;font:400 14px "Source Sans 3",sans-serif;color:var(--mute)}
+:root.hc .cmd small{color:#fff}
+.syms{display:flex;flex-wrap:wrap;gap:6px}.syms .cmd{width:auto;min-width:44px;text-align:center;margin:0;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bar);border-radius:10px 10px 0 0;border-bottom:1px solid var(--barline)}
+.runrow,.opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 17px "Source Sans 3",sans-serif;border-radius:8px;padding:7px 16px;min-height:44px;cursor:pointer;border:1px solid var(--barink);background:var(--bar2);color:var(--barink)}
+.btn:hover,.btn.go:hover,.tb:hover{background:var(--cmd)}:root.hc .btn:hover{background:#333}
+.btn.go{background:var(--go);border:2px solid var(--gob);color:var(--goink);font-weight:700}
+.btn.warn,.btn.warn:hover{background:#b00020;border-color:#b00020;color:#fff}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+:root .btn[aria-pressed=true],:root.hc .btn[aria-pressed=true]:hover{background:#ffff00;color:#000;border-color:#ffff00}
+.btn svg{vertical-align:-3px;margin-right:6px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+select{font:16px "Source Sans 3",sans-serif;padding:8px;border-radius:8px;border:1px solid var(--barink);background:var(--bar2);color:var(--barink);min-height:44px}
+#status{font-size:16px;padding:8px 12px 0;color:var(--text)}
+.ed{position:relative;display:flex;height:470px;overflow:hidden;border-radius:0 0 10px 10px;margin-top:6px}
+.gw{width:46px;flex:none;overflow:hidden;background:var(--panel);border-right:1px solid var(--line)}
+#gut{margin:0;padding:12px 10px 12px 0;text-align:right;font:14px/24px "Recursive",ui-monospace,monospace;color:var(--mute);will-change:transform}
+.ta{position:relative;flex:1}
+#hl{position:absolute;left:0;right:0;height:24px;background:var(--hl);pointer-events:none}
+#hl[data-kind=bad]{background:var(--bad)}
+#code,#paint{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;font:16px/24px "Recursive",ui-monospace,monospace;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:4;letter-spacing:0}
+#code{resize:none;outline:0;background:transparent;color:transparent;caret-color:var(--ink);overflow-x:hidden;overflow-y:auto}
+#code::selection{background:rgba(62,114,192,.32);color:transparent}
+#paint{overflow:hidden;pointer-events:none;color:var(--ink)}
+#paint .l{min-height:24px}
+#gut div{overflow:hidden}
+#paint b{font-weight:700}#paint .c{color:var(--mute);font-style:italic}
+.side{display:grid;gap:16px}
+.con{background:var(--con);color:var(--cink)}
+.ph{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ph h2{font:700 18px "Source Sans 3",sans-serif;margin:0;color:var(--ink)}.con h2{color:var(--cink)}
+#con{font:15px/1.5 "Recursive",ui-monospace,monospace;padding:12px;min-height:220px;max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#con div{white-space:pre-wrap}.o-in{color:var(--cin)}.o-err{color:var(--cerr)}.o-sys{color:var(--csys)}
+.ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.ask label{color:var(--cin);font-size:15px}
+.ask input{font:16px "Recursive",ui-monospace,monospace;width:9em;padding:6px 8px;border-radius:6px;border:2px solid var(--cin);background:var(--bg);color:var(--ink)}
+.ask button{font:700 15px "Source Sans 3",sans-serif;padding:7px 12px;border-radius:6px;border:0;background:var(--cin);color:var(--cinb);cursor:pointer}
+.pred label{color:var(--plab);font-weight:600;width:100%}
+.o-ok{color:var(--ok)}.o-no{color:var(--cerr)}.o-score{font-weight:700;color:var(--cink);margin-top:4px}
+.small{font:15px "Source Sans 3",sans-serif;background:transparent;color:var(--csys);border:1px solid var(--tileb);border-radius:6px;padding:3px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font:600 15px "Source Sans 3",sans-serif;color:var(--text);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:7px 12px;border-bottom:1px solid var(--line);font-family:"Recursive",ui-monospace,monospace;color:var(--ink)}
+td:first-child{font-weight:700}
+td:last-child{font-family:"Source Sans 3",sans-serif;color:var(--text);white-space:nowrap}
+tr.chg td{background:var(--sel)}
+.empty{padding:14px 12px;margin:0}
+.ref{max-width:1320px;margin:auto;padding-block:22px 48px}
+.ref h2{font:700 28px/1.1 "Source Sans 3",sans-serif;margin:0 0 4px;color:var(--ink)}
+.ref>p{margin:0 0 16px}
+.foot{max-width:1320px;margin:auto;padding-block:0 32px}
+.foot div{border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--text);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.foot img{height:20px;width:auto;display:block;opacity:.85}
+.disc{font-size:14px;line-height:1.5;color:var(--mute);margin:10px 0 0;max-width:75ch}
+.foot a{display:block;border-radius:2px}.foot a:hover img,.foot a:focus-visible img{opacity:1}
+.foot a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{padding:14px 16px;border-top:4px solid var(--teal)}
+.card h3{font:700 18px "Source Sans 3",sans-serif;margin:0 0 6px;color:var(--ink)}
+.card pre{margin:0 0 8px;padding:8px 10px;background:var(--tile);border:1px solid var(--line);border-radius:6px;font:15px/1.5 "Recursive",ui-monospace,monospace;color:var(--ink);overflow-x:auto}
+.card p{margin:0;font-size:16px}
+@media(max-width:1079px){main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.pal{grid-column:1/-1;position:static;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:flex-start}.pal h2{width:100%}.grp{margin-top:4px}.grp>div{display:flex;flex-wrap:wrap;gap:6px}.grp .cmd{width:auto;margin:0}.cmd small{display:none}}
+@media(max-width:719px){main{grid-template-columns:minmax(0,1fr)}.ed{height:340px}#note{text-align:left}}
+</style>
+</head>
+<body>
+
+<div class="strip"></div>
+<header class="pad">
+  <div class="hwrap">
+    <div>
+      <h1>Pseudocode Sandbox</h1>
+      <div class="sub">Grade 9 math coding practice</div>
+      <p>Write EQAO style pseudocode, run it, and watch every variable change as each line runs.</p>
+    </div>
+    <div class="file">
+      <label for="pname">Program name</label>
+      <input id="pname" value="perimeter" autocomplete="off">
+      <button class="tb" id="bNew">New</button>
+      <button class="tb" id="bLoad">Load</button>
+      <button class="tb" id="bSave">Save</button>
+      <button class="tb" id="bCopy">Copy</button>
+      <input type="file" id="fileIn" accept=".txt,text/plain" hidden>
+      <div id="note" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main class="pad">
+  <aside class="panel pal" aria-label="Commands">
+    <h2>Commands</h2>
+    <div class="grp"><h3>Basics</h3><div>
+      <button class="cmd" data-t='output "text", name'>output<small>show text or a value</small></button>
+      <button class="cmd" data-t='output "Enter a number."&#10;store user input as number'>store user input as<small>ask the user for a value</small></button>
+      <button class="cmd" data-t='name = value'><b>name</b> = value<small>store a value</small></button>
+    </div></div>
+    <div class="grp"><h3>Decisions</h3><div>
+      <button class="cmd" data-t='if x > 0&#10;    output "positive"'>if<small>run lines only when true</small></button>
+      <button class="cmd" data-t='if x > 0&#10;    output "yes"&#10;else&#10;    output "no"'>if / else<small>pick one of two paths</small></button>
+      <button class="cmd" data-t='else if x = 0&#10;    output "zero"' data-out="1">else if<small>check another condition</small></button>
+    </div></div>
+    <div class="grp"><h3>Loops</h3><div>
+      <button class="cmd" data-t='repeat 5 times&#10;    output "hello"'>repeat<small>run lines a set number of times</small></button>
+      <button class="cmd" data-t='while total < 100&#10;    total = total + 10'>while<small>repeat while a condition is true</small></button>
+    </div></div>
+    <div class="grp"><h3>Symbols</h3><div class="syms">
+      <button class="cmd" data-s="√()" title="square root">√</button>
+      <button class="cmd" data-s="≠" title="not equal">≠</button>
+      <button class="cmd" data-s=">=" title="greater than or equal">≥</button>
+      <button class="cmd" data-s="<=" title="less than or equal">≤</button>
+    </div></div>
+  </aside>
+
+  <section class="panel" aria-label="Editor">
+    <div class="bar">
+      <div class="runrow">
+        <button class="btn go" id="bRun">Run</button>
+        <button class="btn" id="bStep">Step</button>
+        <button class="btn" id="bStop" disabled>Stop</button>
+        <button class="btn" id="bClr">Clear program</button>
+      </div>
+      <div class="opts">
+        <select id="ex" aria-label="Load an example"><option value="">Examples</option></select>
+        <button class="btn" id="bPred" aria-pressed="false">Predict first</button>
+        <button class="btn" id="bHC" aria-pressed="false"><svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><rect x="1" y="1" width="24" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>High contrast</button>
+      </div>
+    </div>
+    <div id="status" aria-live="polite">Ready. Press Run, or Step to go one line at a time.</div>
+    <div class="ed">
+      <div class="gw"><pre id="gut">1</pre></div>
+      <div class="ta"><div id="hl" hidden></div><pre id="paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="soft" aria-label="Pseudocode editor"></textarea></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="panel con" aria-label="Console">
+      <div class="ph"><h2>Console</h2><button class="small" id="bClear">Clear</button></div>
+      <div id="con"></div>
+    </section>
+    <section class="panel" aria-label="Variables">
+      <div class="ph"><h2>Variables</h2></div>
+      <div id="vars"></div>
+    </section>
+  </div>
+</main>
+
+<section class="ref pad">
+  <h2>Quick reference</h2>
+  <p>The same statements EQAO uses, written the same way: commands in lowercase and variable names in bold. Your work saves in this browser automatically; use Save to keep a copy in Google Drive.</p>
+  <div class="cards">
+    <div class="panel card"><h3>Store a value</h3><pre>area = length * width</pre><p>A variable is created the first time it gets a value. No need to define it first.</p></div>
+    <div class="panel card"><h3>Show something</h3><pre>output "Area: ", area, " cm²"</pre><p>Put text in quotation marks. Join pieces with commas.</p></div>
+    <div class="panel card"><h3>Ask the user</h3><pre>store user input as width</pre><p>The program pauses until a value is typed in the console.</p></div>
+    <div class="panel card"><h3>Math</h3><pre>+   -   *   /   ( )   √(x)</pre><p>Use * to multiply and / to divide. round(x, 2) rounds to 2 decimal places.</p></div>
+    <div class="panel card"><h3>Compare</h3><pre>>   <   >=   <=   =   ≠</pre><p>After if or while, a single = checks for equal, just like on EQAO. Join comparisons with and, or.</p></div>
+    <div class="panel card"><h3>Decide</h3><pre>if mark >= 50
+    output "Pass"
+else
+    output "Try again"</pre><p>Indent the lines inside each part with Tab (4 spaces).</p></div>
+    <div class="panel card"><h3>Loops</h3><pre>repeat 3 times
+    output "hi"
+while balance > 0
+    balance = balance - 50</pre><p>repeat runs a set number of times. while keeps going as long as its condition is true.</p></div>
+    <div class="panel card"><h3>Predict first</h3><pre>width = 21
+perimeter = 2 * width</pre><p>Turn on Predict first to guess each value, output and true or false before the line runs. Loops ask twice per line, plus when the loop ends.</p></div>
+    <div class="panel card"><h3>Good to know</h3><pre>width ≠ Width</pre><p>Names are case sensitive. Lines starting with # are notes the program skips.</p></div>
+  </div>
+</section>
+
+<footer class="pad foot"><div><span>Created by DTiet</span><a href="https://tv45104.wixsite.com/bealinnovates" target="_blank" rel="noopener" title="Visit the Beal Innovates website"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAwAW4DASIAAhEBAxEB/8QAHQAAAgIDAQEBAAAAAAAAAAAABggFBwAECQMCAf/EAFMQAAEDAwICBgIJDwoEBwAAAAECAwQFBhEABxIhCBMxQVFhcYEUFyIyVpGVodEVFhgjNThCVXJzdoKWsbQ0N1JidHWSlLPSJCUmUzM2Y6KksuH/xAAZAQADAQEBAAAAAAAAAAAAAAACAwQAAQX/xAAvEQACAgEDAgQEBQUAAAAAAAABAgADEQQSIRMxBUFRcRQiQpEjM2GBoQYVMsHw/9oADAMBAAIRAxEAPwC7Nr7D26c2jt6t1q1beUo0dmRLlSYjfP7WFKWtRHpJJ1+cHRy8Nu/jj62qP96i1+h5/hjpEk+9HoGvTppNxYliMGR2OKwMCPHwdHLw28+OPr9S30c1KAA27yfONpJ6PTplXq0SlU5nr5kx5LDDYIHGtRwBk8hz8dSF32pcVoVJNOuSkSKbJWjjQl0AhaezKVJJChnwOn/BjON5zA65xnaI89HsjZ6stF2kW3Z9QQBkqix2HQPTw51v+1btv8Brd+T2/o1z5o9RqFGqLVRpM2RAmNK4kPx3C2tJ9I/ceWnv6O1/Sdwdu2qlUggVSI8qJNKBwpcWkAhwDu4kqBx451LqaLKRuDEiNqsVzgiS/tW7b/Aa3fk9v6NZ7Vu2/wABrd+T2/o1+3judYdoyTFr9ywYsodsdKi66PShAJHr1C0jfXaupSEx2rtjMOKOE+ymXGEn9ZaQB6zqYC8jIzj9449MHHEmfat23+A1u/J7f0az2rdt/gNbvye39Gi2O+zJYQ/HdbeacSFIWhQUlQPYQRyI1rVerUujxDLq1RiQI47XZLyW0/GojQdR+2TC2r6Qb9q3bf4DW78nt/RrPat23+A1u/J7f0ajZm9u1UV0tu3rTVKBweq43B8aUkalrZ3LsK5JKYtFuylS5CjhLIfCHFehKsE+oaM9YDJz/MEdM+kjK9Y20NBp5qFati06dECkoL0mI02gKPIDJGMnQ9w9HHw28/8Aj68emT/MpI/vCL/99JLqzTUG5NxYxFtgRsACXn0qRtsGLd9r/wCt3i45Hsz6k9XnGG+Dj4P1sZ89Vba9lXLc0Z2TRqYp9ho8KnVuJbSVf0QVEZPo1p0K2rgrsWZKotGnVJqFweyTFZLhaCs8JKRzweFXMDu1d2y9yMwLVYt6p0qrRJsVawkCmvr64KUVZHCgni54IPhrzf6k8Q8Q8K8P6nh1XVsBAxgnAOecDk+Q/fMd4fRRqtRjUNtXHt/JlBT4kqBNehTWHI8llZQ604MKSodx146ui+Nsdxr4vCo1qlWhJYj5baCJL7TLuA2nBUhSspJBBweYBAPPUN7QG7PwWH+eY/369rRaw26auy8BHIBK57EjkfsZHdTtsZU5AJwfUSsNZopg7d3rOuibbUG3pcqpwHOrlts8KkMqwD7pzPAO0d+iGq7Ebq06EqW9ajjyEjKkxpLTywPyEqyfVnVZtrHBYRQRj5StdZoisuyLovGqSqXb1KXLmRG+skNKcS0pscXDz4yOeeWO3Rb7QO7PwVP+dY/36zWopwSBMEY9hKw1miu4Nub1oVxw7dqFvyfqtNa66PFjlL63EZKc+4JwMg9uiNOwe7Bh+yvrVITjPVmax1n+Hj7dY21jksJgjHylY6zW5WqVU6JUnabWKfJgTWT9sYkNlC0+Bwe4+I5HWxbNu125qiKfb9Jl1OVjJbjt8XCPFR7EjzJGj3DGZzB7SL1mrcY6OW6rrAdVSacySM9W5UEcXzZHz6Fbl2uvy3J8aJWbdkRvZT6WGZHGlUdS1EJSC6DwpySPfEaWt1bHAYQjWw7iBus1Z/tA7s/BU/51j/fqIu7aXcC06G7W69b64tPaUlLjwkNOcBUcDISonGSBnz1hdWTgMPvOFGHcQH1mi+yNsr3vWmvVG2qGubEZeLK3S822OMAEgcahnAI7PHRB7QO7PwVP+dY/36xurBwWEwRj2ErDWaN2NpNyH6tJpke0Ki8/GX1by0BPVJVgHHWEhB7e4nGpwdHzdrquP62Wvyfqgxn4uLWN1Y7sPvOitj5SrNZogu6ybttJSRclvz6alZ4UOut5aUfALTlJPlnUFHZekyG48dpx551YQ222kqUtR7AAOZJ8BowwIyIJBHefGtyoUuo0+LCkzoT8Zme0XoqnE8PXNhXDxpHbw57+/u0z2w/R2bimPce4MdD0gYcj0hWFIb7wXu5Sv6nYO/PYPbpVbZXned3Ueba1EE2LFpxYcUH22whXWEhOFKHdjs1L8ZWbNgPHrHdBtu6KfrNSc+gVmDcr9tvU95VWZfMdcVkdasuDtSAnPF6tWFSOj5upUYyZBoUeElQyEzJiG1+tIyR69UNai8kxQRj2EqrWaO7y2g3EtOIubVrbfVDQMrkRFpkNoHirgJKR5kAaBBzxjnns0SurDKnM4QR3mazVh2vspuZcUVEuFbD0eOsApcnOJjhQPeEqPFj1am3ujfuo2jiTTaW8ce9RUUZ+cAfPpZvqBwWEIVufKVDrNFF3be3taSS5cFtVCEwDgyODrGf8aCUj1nQvpisGGQYJBHePXR/vUWv0PP8ADHSJp96PQNPZR/vUWv0PP8MdImn3o9A1Doe7+8fqPp9pN2FVo1Bvih1yYh1canz2ZLqWgCspQsEgAkDPLR70jN1IG5lTpX1KpkmHCpqHQlcnh6x1ThTnkkkADhHf36ArCpMev3vQ6HLW63HqE9mM6pogLCVrAJGcjPPVhdIraKLtm7TJdLqkibT6gpxsJkpT1rS0gHtSAFAgnuBGNUP0+suf8vKLG7YcdpUY5nA1eMevV/Z7ZNikMdbTrkuuQubkjDsKIEpQlWD71xWOXgCe8apKLIfiSmpUV5xh9lYcacbVwqQoHIUCOwg6nr8vKuXtPhVC4H0yJkSEiH1wTguJSpR4lDs4jxc8YBxnR2IXIB7TittyfODy1rccW44tS3FqKlqUSSontJJ5k+erGpey18VHbpV8Ro8QweoVJbjF4iQ6yMkuJTjGMAkAnJHqzXGrbs72/K1a0Zy15dwyqIGzHYEeU0GwhHuOAAkEYxjB1y0soBUge8yAE8ienRo3SqFm3XCoM6Wp226k+llxpxXuYriyAl1H9EZICh2EHPaNAW41Tqtavqrrqs+XUJDc99tvrnC4UJS6oBKR3AAYwNTx2W3WQniRZNRCkjKcOM8iOz8PVxV/eK0NssUO07OhSa82gGqyCQ2hEkjLiVOAFbiwonPPAPLOkllV91YyT6QwCVw5wBFfcS42vgdQttXbwrSUn4jr57we8HI8tW7uTvhJv+2JNHr1nUYOnBizWHV9bGcBBBBUDnIyCMjIOqi1QjMR8wxFsADwcy4H9wandPR1rNt1uUuXMo8+CtiQ6riccjrcIAUTzJSoYyeeFDw1T+pejLULeuFAPJTEbI9EhGNRGtWgTIHrMzE4zGb6B/8ALLv/ADcP972mlx6fj0rXQP8A5Zd/5uH+97TTa8TXfnn/ALynoaf8sSGoX3cr/wDamv4dvUzy1DUL7uV/+1Nfw7Wpk9h1M3eNEFIN22LHvB60odYpTVdedU69DbIDi3SMqKsDBXgZwTnA0V6SmeSnpmp4SR/1Q3+5OnWHYNO1FIr24PcZi6nL5/SBcS04VO3gfumEyhldUpCmJgSMdY4262UrPmUqwT/VGjTWq8P+axj/AOk7+9GtrSWYnGYwDEFLquuxbUr8Zdw1el02qzmkstKeIDq2gs4GcZCOInmcDOisYIBGCNJ306f5wqR/cp/1nNNjaSiq1qUpRJJhMkk9/wBrTp1tIWtXz3i0fLFfSVr0mtuPr7tunLpzDYrUacy0y+RzDLqwhwK8Upzx4/q+Z0dbeWZQ7Gttih0OKltpABddIHWSF45uLPeo/N2Dloj1mlm1igTPAhhAG3eczXjNixpsVyLLYbfYdSUuNuJCkrB7iD26WLfum7zyN6GnrXFfVTsMfUxcJxQjN8hx9Zg8IPFxcXH2px3aaBjrAygPFJc4RxFPZnvxrtlWxVbOczivuJGO0+kpCUhIHIDA1GXbQ4dy2zUaBUEBUafHWw5y7OIciPMHBHmNaldueFR7poFCl4S5W1Ptx1k4HWNoC+H1jPrA8dT+g5XBhcHiC21FoMWLYNLtptaHnIzWZDyU4DryjxOL9aiceQGida0IxxqSniOBk4yfDX1pc+lNd1wybxtvb2yZMlusuu+yXDGc4Fha0qQ2ni/B9yXFE9wwdMrRrn7wGYVrL+qFXpNPWET6nCiKPYl+QhBPqURrbZdbeaS6ytDjahlKkkEEeII0udu9FmkPRhKvK5anUKk6OJ32KUpQlXhxuBSl+k4z4atLZ6wqXYMKfT6HcNQqVOedStEeS8hwRlgEK4SkDHFyyPLXbEqUfK2T7TKzk8iGVYplPrFMkUyqRGZcOQgoeZdTxJWk9xGqi2bsPbWytwKtQqXIeqN1xWzJUqWwrMSMsjgS2ojh7FJBUCVHnnHZq6NU/QAlPS2uLGAVWpHJ8/twH0a1RO1hnjEzgZBxLg0GX9ufZNjVBiBc9XMGRIZL7aRGccygEjOUJIHMaM9LD0x7MuevXbb9SotBqFUiiGqM4YbJcKF9ZxYUB2ZB5E8uR1tPWtlgVjgTWsVXIlxbb2RQabWKve8dCZVRuGSqamStspU0wvBQ2kEZT7nBV2Ek8+waK7lrNPt2gTq5VHuphQWFPvLxkhKRnkO89wHjrciIDcVptKOAJQkBOOzA7Na9ci0+ZSZMeqw2psJTZLzDjPWpcSOeODB4uzsxpZbc2WhAYHEA9n94bc3Mlz4FNizYMyGkOliUE5caJxxgpJHI4BHdkdudalP2TtaBu6b4iw46Y3UFaIHAOrallQ+3JT2D3OeXcrmPKGoe6/R+octUujPUymyVILanYtEdaWU5yUkpbBxkDl5a9rp6Ru38KjrlUGoLrExtaD7EEV5suN8QCyFKQEghJJ58uWO/VJrsDHpqQDFbkI+cgy5wMapjdzfdvbu9E0GdaM+TFLSHfZwfS2lzi7Q2CnCsdh90Ofx6LLH3d2/u9LaKXcMZqWsD/g5h6h8Hw4Ve+P5JOjKowINSiqi1CHHlsK980+0lxB9III0hQK2/EX/UYTuHymK90k96KHdG3VPo1pTluCrL6yoJUkocYabIw0tPcVKx4ghJ7QdLRptukLsRbhtWoXRZ8BNLqEBpUl6KxyYkNp5rwjsQoDJHDgHGCOedKR6Ne1ozWa/w5BeG3fNHso/3qLX6Hn+GOkTT70egadzb+89upGylGtmtXjRoxdobcOWyZ6G3W+JoJWnmcpUMn0aCBtp0bAMfXyz+0CPo1Np7ekWDA8n0jbU3gYIi027VZVCr9PrUENmVAkokshxPEnjQcjI7xkaINytx7q3CkxnbkmMuNxAr2OwwyG22yrHEcZJJOBzJOr29rTo2fDln9oEfRrPa06Nnw5Z/aBH0aedTWW3FTn2i+k+MZH3it6smg7PXRWtqJV8wojzim3wY8MIPHJjBJ43UDtOFYwPwgFEd2bzty0OjRRZSJQrlBqDqCCj2fWA8kH8gq4T6wdWk3udtq20lpu97cQhIASlM9sAAdgHPSrda3HTUw0oH1Gc8T/8AmjHbXcy7tvnnjb09sRn1BT0SQ31jK1D8LhyClXdkEHxzpmr6o/R1vCY5OqNft2LOdOXJUGqIYcWfFQB4VHzIJ0INbWdHRD3GvcnrUf8AbVWo4HxhGfn0z4pHXDqftA6LKcgiBM7ezdu/pLVs0dbEaRPPVJapUYodWD2+7UpRSnxUCMDPPVQ1GJJp9RkwJrS2pUZ5bLzau1K0qIUD6xp4LEqOxNkR1tW1X7WhrcGHXzUELecHgpalFRHlnGoDcSjdHy+amarVbrosWoLADsqDVm2lu4GBxjmlR8yM+el16lUbAQge0NqiwyWyZUg3btP7Hh2wE2/Jj1hUT2N1rbTfUrXxA9cV54uI9pGM51SJ7dNvTLL6NkCkzYKLlo77ktosqlv1lC320nt6s5wg8u0DOoz2tejZ8OWf2gR9Gjr1FaZwp5/SC1bNjJEXCkfcGvfmI/8AEI1FaauPt/0cWIsqMi+WOCUlCXM19GcJWFjHLlzA14e1p0bPhyz+0CPo0Y1aeh+0Hon1E1ugf/LLv/Nw/wB72mm0nt9Vy3toEw3NlbsjSnKqVpqnFIancIbA6rtHuOa1+n1aGPsid2Px9D+TWfo1Jbpn1Dmxex9Y9LlrXaY6FC+7lf8A7U1/DtamT2HSHx9/90mH5D7VciByQsLdP1OZ5kJCR3cuSRr3+yJ3Y/H0P5NZ+jQHw+0+YhDUpJOf9+an9KGv3J06w7Brm25d1ecvj69VymzWxLEzr+pTw9aBgHg7O7s0d/ZE7sfj6H8ms/RqjUaR7NuMcDEVVcqZz5x4HfulH/NOfvRrZ0ih6Q26xcS4a7D4kggH6ms9hxnu8hr6+yJ3Y/H0P5NZ+jU39ut9RG/FJCXp0/zhUf8AuU/6rmmwtD/ypSf7Cx/pp1z03AvW478qTFRueY3KksMex21NsJaARkqxhI58yeejCH0gN04cRmIxXIiWWW0ttg05k4SkYHPHgNU26R3qRBjIikvVXLesbze2vTLW2yqtxU/Bk08sPoSrsXh9vKT5EEj16k7AvCiXtbkeuUOUl5h0DrGyR1jC+9tY/BUPn7RkHSQ3XvTuJdFvS6DWqvGfp8xIS82mC0gqAUFD3QGRzA0JWtc1wWtUfqhb1Xl02SeSlMLwFjwUk+5UPIg6WPDya8E8wjqRuyO06V4GvKXJjxIzsqU+0ww0krcccWEpQkcySTyA89JGx0kd0m2A2udSnlYx1jlPTxenkQPm0G3zuXfF6t9RcVwSJMXOfYrYDTHllCAAr9bOlr4dYTyRCOqXHAhfv9uqu6d0INXtuQpMG31gUx7BHWuBYUp3H9FRSkD+qPPTlWNcMS67RpdxQSOonx0vBOfeKPvknzSrI9WubGjux93b9syhiiW/V2mIKXVOpbditu8Klc1YKhkDPPHiTqvUaPeiqnlE1X7WJbzj+VefFpdLlVKc6GYsVlbzyz+ChIJUfiGk22PvJqvdJ9u562tLa6s5IRH6w8mlLRwsoH6oCB5nz0K3VvXuNc9vy6FWK0w7AmJCH0Nw221KTkHHEkZAOOfiOWq8SpSVhaVFKgQQQcEEdhB1zT6MorBu54nbb9xBHlOl100tVbtqp0dEx2EqbEdjiQ179orSU8Q8xnVZdHLaaqbY/VtVSq0KcagWQ2IzakhIb4+Z4u88XZ3Y7TpbqTv/ALp06mogouBqSltPCh2VEQ66B5qPvvScnWlS97NzadVJtSbuZx+TMCEuqksIdSkJ4iAhJHCge6PJIGe/SF0VwQoCMGMN9ZYNiP7paL7vWJY3S6aqdSc6qmyqQxDmOY/8JCyohZ8kqSknyzqrfsid2Px9D+TWfo0BXvddcvOuqrdwyW5M5TSGStDKWxwpzgYTy7zo6NCyMd/YjEGzUBgNs6Rx3mpDDb7DqHWnEhaFoUFJUk8wQR2g+Ovo4xnXPKx90r8syMIlAuB9mGPexXkJeZT+SlYPD+rjU/WOkBupUoqoxuFuGhQwVQ4jbS/UrBI9WNJPh1meCMQxqlxyI3Fo7i0etXrX7Nfdbi1mky1NoYUrBktcIUFoz2kA4UO7Gew6N+3XMZU6cqompKmyTOLnWmSXVdbx/wBLjznPnnOrJoO/26VIjJjivt1BtAwn2fFQ6r/GMKPrJ0yzw4/QZxNUPqEaO8NituLnrDlWm0d2LLeVxvrhyFMh1R7SpI5ZPeQATqZsjb2wbTal02gUWCh11sIl9YrrnnEKHYsrJVwnw5A+GlIrfSE3SqcZUdNajU9ChgqhQ0tr9SlcRHqxquGa3WWawqsNVeoN1JauNcxMlYeUrxKwcn49dGjuZcM8E31g5Cxsbt6LVp1SprlUStTqIw4oqVFDSX20eSOIgpHkScavWhwEUqjQqY288+iJHbYS48riWsISEhSj3k45nSL0TfndSlNpaTcxmtp7psZt4/4sBXz6lJPSS3RdZ6tE2ksK/wC43Txxf+5RHza5ZpNQ4AZgcQkuqXkCNJvxdlMtPbKsSpzzYflRXYsNkn3Tzq0lIAHeBnJ8ADrnykcKQnwGNS103LXrpqRqNw1aXUpWMJW+vIQPBKRySPIAaitWaXT9BcE8mT3W9Q5n/9k=" alt="Beal Innovates" width="183" height="24"></a></div><p class="disc">This sandbox is a free practice tool made for educational use. It is not affiliated with, endorsed by or connected to EQAO (the Education Quality and Accountability Office). Some examples are adapted from questions EQAO has released publicly. The sandbox may contain errors, so if a result looks wrong, check with your teacher.</p></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const code=$('#code'),gut=$('#gut'),hl=$('#hl'),con=$('#con'),vbox=$('#vars'),stat=$('#status'),pname=$('#pname'),paint=$('#paint');
+const LH=24,PAD=12,STEPMAX=20000,KEY='eqaoPseudoSandbox';
+const EX=[
+ {lv:1,id:"sq",t:"Area of a square",name:"area of square",c:`side = 7
+area = side * side
+output "The area of the square is ", area, " cm²."`},
+ {lv:1,id:"tix",t:"Cost of movie tickets",name:"tickets",c:`ticketPrice = 12
+tickets = 4
+total = ticketPrice * tickets
+output "The total cost is $", total, "."`},
+ {lv:2,id:"per",t:"Rectangle perimeter (EQAO 2025)",name:"perimeter",c:`output "Enter the width in centimetres."
+store user input as width
+output "Enter the length in centimetres."
+store user input as length
+perimeter = 2 * width + 2 * length
+output perimeter, " cm"`},
+ {lv:2,id:"temp",t:"Celsius to Fahrenheit",name:"temperature",c:`output "Enter the temperature in degrees Celsius."
+store user input as celsius
+fahrenheit = 9 / 5 * celsius + 32
+output celsius, " degrees Celsius is ", fahrenheit, " degrees Fahrenheit."`},
+ {lv:2,id:"avg",t:"Average of three marks",name:"average",c:`output "Enter the first test mark."
+store user input as markA
+output "Enter the second test mark."
+store user input as markB
+output "Enter the third test mark."
+store user input as markC
+average = (markA + markB + markC) / 3
+output "Your average is ", round(average, 1), "%."`},
+ {lv:3,id:"hyp",t:"Hypotenuse (EQAO 2024)",name:"hypotenuse",c:`sideA = 0
+sideB = 0
+output "Enter the value of side a."
+store user input as sideA
+output "Enter the value of side b."
+store user input as sideB
+hypotenuse = √(sideA * sideA + sideB * sideB)
+output "The length of the hypotenuse is ", hypotenuse, "."`},
+ {lv:3,id:"sum",t:"Is the sum 8? (EQAO 2024)",name:"sum is 8",c:`numberA = 0
+numberB = 0
+output "Enter the first number."
+store user input as numberA
+output "Enter the second number."
+store user input as numberB
+if numberA + numberB = 8
+    output "The sum of the two numbers is 8."
+else
+    output "The sum of the two numbers is not 8."`},
+ {lv:3,id:"sale",t:"Sale price with tax",name:"sale price",c:`output "Enter the price of the item."
+store user input as itemPrice
+output "Enter the discount in percent."
+store user input as percentDiscount
+subtotal = itemPrice - (itemPrice * percentDiscount / 100)
+total = subtotal * 1.13
+output "Total with 13% HST: $", round(total, 2)`},
+ {lv:3,id:"pass",t:"Pass or try again",name:"pass",c:`output "Enter your test mark out of 100."
+store user input as mark
+if mark >= 50
+    output "You passed!"
+else
+    output "Not yet. You need ", 50 - mark, " more marks to pass."`},
+ {lv:4,id:"line",t:"Point above a line (EQAO 2023)",name:"above the line",c:`rateOfChange = -4
+initialValue = 12
+output "Enter the x coordinate of the point."
+store user input as xInput
+output "Enter the y coordinate of the point."
+store user input as yInput
+yValue = rateOfChange * xInput + initialValue
+if yInput > yValue
+    output "The point is above the line."
+else
+    output "The point is not above the line."`},
+ {lv:4,id:"rent",t:"Which rental is cheaper?",name:"rental",c:`# Store A: $20 plus $0.50 per km. Store B: $35 plus $0.25 per km.
+output "How many kilometres will you drive?"
+store user input as km
+costA = 20 + 0.50 * km
+costB = 35 + 0.25 * km
+if costA < costB
+    output "Store A is cheaper at $", costA, "."
+else if costA = costB
+    output "Both stores cost $", costA, "."
+else
+    output "Store B is cheaper at $", costB, "."`},
+ {lv:4,id:"tri",t:"Right, acute or obtuse triangle",name:"triangle",c:`output "Enter the two shorter sides, then the longest side."
+store user input as a
+store user input as b
+store user input as c
+if a * a + b * b = c * c
+    output "This is a right triangle."
+else if a * a + b * b > c * c
+    output "This is an acute triangle."
+else
+    output "This is an obtuse triangle."`},
+ {lv:5,id:"pat",t:"Growing pattern (repeat)",name:"toothpicks",c:`# Figure 1 uses 4 toothpicks. Each new figure adds 3.
+toothpicks = 4
+figure = 1
+repeat 5 times
+    output "Figure ", figure, " uses ", toothpicks, " toothpicks."
+    figure = figure + 1
+    toothpicks = toothpicks + 3`},
+ {lv:5,id:"loan",t:"Paying off a loan (while)",name:"loan",c:`balance = 500
+payment = 45
+months = 0
+while balance > 0
+    balance = balance - payment
+    months = months + 1
+output "It takes ", months, " months to pay off the loan."`},
+ {lv:5,id:"tov",t:"Table of values for y = 3x + 2",name:"table of values",c:`x = 0
+repeat 6 times
+    y = 3 * x + 2
+    output "x = ", x, "    y = ", y
+    x = x + 1`},
+ {lv:5,id:"guess",t:"Guess the number",name:"guess",c:`secret = 37
+guess = 0
+tries = 0
+while guess ≠ secret
+    output "Guess a number from 1 to 100."
+    store user input as guess
+    tries = tries + 1
+    if guess > secret
+        output "Too high."
+    else if guess < secret
+        output "Too low."
+output "You got it in ", tries, " tries!"`}
+];
+const LVL=['','Level 1','Level 2','Level 3','Level 4','Level 4+'];
+$('#ex').insertAdjacentHTML('beforeend',[1,2,3,4,5].map(l=>`<optgroup label="${LVL[l]}">`+EX.filter(e=>e.lv===l).map(e=>`<option value="${e.id}">${e.t}</option>`).join('')+'</optgroup>').join(''));
+
+/* ---------- parser ---------- */
+const E=(line,msg)=>({line,msg});
+const RES=['output','store','if','else','while','repeat','and','or','not','mod','true','false'];
+const OPS=['>=','<=','<>','!=','==','≥','≤','≠','>','<','=','+','-','–','−','*','×','/','÷','^','(',')','√',','];
+const NORM={'–':'-','−':'-','×':'*','÷':'/','≥':'>=','≤':'<=','≠':'!=','<>':'!=','==':'='};
+const CMP=['>','<','>=','<=','=','!='];
+function tokenize(s,n){
+  const t=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if('"“”'.includes(c)){let j=i+1;while(j<s.length&&!'"“”'.includes(s[j]))j++;if(j>=s.length)throw E(n,'Some text is missing its closing quotation mark.');t.push({t:'str',v:s.slice(i+1,j)});i=j+1;continue}
+    let m=/^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+    if(m){t.push({t:'num',v:parseFloat(m[1])});i+=m[1].length;if(/[A-Za-z_(]/.test(s[i]||''))throw E(n,'Use * to multiply. For example, write 2 * width, not 2width.');continue}
+    m=/^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i));
+    if(m){t.push({t:'id',v:m[0]});i+=m[0].length;continue}
+    const op=OPS.find(o=>s.startsWith(o,i));
+    if(op){t.push({t:'op',v:NORM[op]||op});i+=op.length;continue}
+    throw E(n,`The symbol ${c} isn't part of this pseudocode.`);
+  }
+  return t;
+}
+function parseExpr(src,n,hint=''){
+  const T=tokenize(src,n);let p=0;
+  if(!T.length)throw E(n,'Something is missing here.'+hint);
+  const isOp=v=>T[p]&&T[p].t==='op'&&T[p].v===v, isKw=v=>T[p]&&T[p].t==='id'&&T[p].v.toLowerCase()===v;
+  const or=()=>{let a=and();while(isKw('or')){p++;a={k:'bin',o:'or',a,b:and()}}return a};
+  const and=()=>{let a=not();while(isKw('and')){p++;a={k:'bin',o:'and',a,b:not()}}return a};
+  const not=()=>{if(isKw('not')){p++;return{k:'not',a:not()}}return cmp()};
+  const cmp=()=>{let a=add();if(T[p]&&T[p].t==='op'&&CMP.includes(T[p].v)){const o=T[p++].v;a={k:'bin',o,a,b:add()};if(T[p]&&T[p].t==='op'&&CMP.includes(T[p].v))throw E(n,'Use and to join two comparisons, like x > 0 and x < 10.')}return a};
+  const add=()=>{let a=mul();while(isOp('+')||isOp('-')){const o=T[p++].v;a={k:'bin',o,a,b:mul()}}return a};
+  const mul=()=>{let a=un();while(isOp('*')||isOp('/')||isKw('mod')){const o=T[p++].v.toLowerCase();a={k:'bin',o,a,b:un()}}return a};
+  const un=()=>{if(isOp('-')){p++;return{k:'neg',a:un()}}if(isOp('+')){p++;return un()}return pw()};
+  const pw=()=>{const a=prim();if(isOp('^')){p++;return{k:'bin',o:'^',a,b:un()}}return a};
+  const prim=()=>{
+    const t=T[p];
+    if(!t)throw E(n,'This line ends too soon. Something is missing at the end.');
+    if(t.t==='num'||t.t==='str'){p++;return{k:'lit',v:t.v}}
+    if(isOp('(')){p++;const e=or();if(!isOp(')'))throw E(n,'A bracket is missing. Every ( needs a matching ).');p++;return e}
+    if(isOp('√')){p++;return{k:'fn',f:'sqrt',a:[prim()]}}
+    if(t.t==='id'){
+      const lw=t.v.toLowerCase();
+      if(lw==='true'||lw==='false'){p++;return{k:'lit',v:lw==='true'}}
+      if(['and','or','not','mod'].includes(lw))throw E(n,`${t.v} is in the wrong place here.`);
+      p++;
+      if(['sqrt','round','abs'].includes(lw)&&isOp('(')){p++;const a=[or()];while(isOp(',')){p++;a.push(or())}if(!isOp(')'))throw E(n,'A bracket is missing. Every ( needs a matching ).');p++;return{k:'fn',f:lw,a}}
+      return{k:'var',name:t.v};
+    }
+    throw E(n,t.v===')'?'There is an extra ) in this line.':`${t.v} is in the wrong place here.`);
+  };
+  const e=or();
+  if(p<T.length){const t=T[p];throw E(n,t.v===')'?'There is an extra ) in this line.':`Something is missing before ${t.t==='str'?'"'+t.v+'"':t.v}.`+(hint||' Did you forget an operator like * or +?'))}
+  return e;
+}
+function splitTop(s){const out=[];let d=0,q=false,cur='';for(const c of s){if('"“”'.includes(c))q=!q;if(!q){if(c==='(')d++;if(c===')')d--;if(c===','&&d===0){out.push(cur);cur='';continue}}cur+=c}out.push(cur);return out}
+const clean=c=>c.replace(/\s*(then)?\s*:?\s*$/i,'').trim();
+function parse(src){
+  const L=[];
+  src.replace(/\t/g,'    ').split('\n').forEach((raw,i)=>{const s=raw.replace(/\s+$/,''),t=s.trim();if(!t||t.startsWith('#')||t.startsWith('//'))return;if(/^end\s*(if|while|repeat)?$/i.test(t))return;L.push({n:i+1,ind:s.length-s.trimStart().length,t})});
+  if(!L.length)return[];
+  let p=0;
+  const block=ind=>{const out=[];while(p<L.length){const x=L[p];if(x.ind<ind)break;if(x.ind>ind)throw E(x.n,'This line is indented more than the line above it. Only lines inside if, else, repeat or while are indented.');out.push(stmt(x))}return out};
+  const child=x=>{if(p<L.length&&L[p].ind>x.ind)return block(L[p].ind);throw E(x.n,`The ${x.t.split(/\s/)[0].toLowerCase()} needs at least one indented line under it. Press Tab to indent.`)};
+  function stmt(x){
+    const t=x.t;let m;
+    if(/^if\b/i.test(t)){
+      p++;const c=clean(t.slice(2));if(!c)throw E(x.n,'if needs a comparison after it, like if x > 5.');
+      const br=[{c:parseExpr(c,x.n),n:x.n,b:child(x)}];
+      while(p<L.length&&L[p].ind===x.ind&&/^else\b/i.test(L[p].t)){
+        const y=L[p++];m=/^else\s*if\b(.*)$/i.exec(y.t);
+        if(m){const c2=clean(m[1]);if(!c2)throw E(y.n,'else if needs a comparison after it.');br.push({c:parseExpr(c2,y.n),n:y.n,b:child(y)})}
+        else{if(!/^else\s*:?$/i.test(y.t))throw E(y.n,'Put else on its own line, then the code for else on the next line, indented.');br.push({c:null,n:y.n,b:child(y)});break}
+      }
+      return{k:'if',n:x.n,br};
+    }
+    if(/^else\b/i.test(t))throw E(x.n,'This else has no matching if above it. Check that it lines up with its if.');
+    if(/^repeat\b/i.test(t)){m=/^repeat\s+(.+?)\s+times?\s*:?$/i.exec(t);if(!m)throw E(x.n,'Write repeat like this: repeat 5 times');p++;return{k:'rep',n:x.n,e:parseExpr(m[1],x.n),b:child(x)}}
+    if(/^while\b/i.test(t)){p++;const c=clean(t.slice(5));if(!c)throw E(x.n,'while needs a comparison after it, like while total < 100.');return{k:'while',n:x.n,c:parseExpr(c,x.n),b:child(x)}}
+    if(/^output\b/i.test(t)){p++;const r=t.slice(6).trim();if(!r)throw E(x.n,'output needs something to show, like output "Hello".');return{k:'out',n:x.n,items:splitTop(r).map(s=>parseExpr(s,x.n,' In output, put a comma between each piece.'))}}
+    if((m=/^store\s+(?:the\s+)?(?:user\s+)?input\s+as\s*(.*)$/i.exec(t))){p++;const nm=m[1].trim();if(!/^[A-Za-z_]\w*$/.test(nm))throw E(x.n,'After store user input as, write one variable name, like store user input as width.');if(RES.includes(nm.toLowerCase()))throw E(x.n,`${nm} is a command word, so it can't be a variable name.`);return{k:'in',n:x.n,name:nm}}
+    if((m=/^([A-Za-z_]\w*)\s*=(?!=)(.*)$/.exec(t))){p++;if(RES.includes(m[1].toLowerCase()))throw E(x.n,`${m[1]} is a command word, so it can't be a variable name.`);if(!m[2].trim())throw E(x.n,`Something is missing after the = sign. What value should ${m[1]} store?`);return{k:'set',n:x.n,name:m[1],e:parseExpr(m[2],x.n)}}
+    if(/^(print|display|write|show|say)\b/i.test(t))throw E(x.n,'Use output to show something, like output "Hello".');
+    if(/^(input|read|get|ask)\b/i.test(t))throw E(x.n,'To ask for a value, write store user input as name.');
+    if(/^(for|loop|do)\b/i.test(t))throw E(x.n,'For loops, use repeat 5 times or while.');
+    throw E(x.n,'This line needs to start with output, store user input as, if, else, repeat, while, or a variable name and =.');
+  }
+  const top=Math.min(...L.map(x=>x.ind));const prog=block(top);
+  if(p<L.length)throw E(L[p].n,'This line is indented less than the first line of the program.');
+  return prog;
+}
+
+/* ---------- runner ---------- */
+let vars=Object.create(null),gen=null,mode=null,waiting=false,steps=0,changed=null,mark=null,predictOn=false,pc={},predOK=0,predN=0;
+const P=(line,last)=>{if(!predictOn)return false;pc[line]=(pc[line]||0)+1;return pc[line]<=2||!!last};
+const tname=v=>typeof v==='number'?'number':typeof v==='boolean'?'true or false':'text';
+function show(v,n){if(typeof v==='number'){if(!isFinite(v))throw E(n,'That calculation gave a number too big to show.');const r=Math.round(v*1e6)/1e6;return String(Object.is(r,-0)?0:r)}if(typeof v==='boolean')return v?'true':'false';return v}
+function num(v,n,o){if(typeof v!=='number')throw E(n,typeof v==='string'?`You can't do math with the text "${v}". Only numbers work with ${o}.`:`You can't do math with true or false.`);return v}
+function truth(v,n,w){if(typeof v!=='boolean')throw E(n,`${w} needs a comparison that is true or false, like x > 5.`);return v}
+function ev(e,n){
+  switch(e.k){
+    case 'lit':return e.v;
+    case 'var':{if(e.name in vars)return vars[e.name];const alt=Object.keys(vars).find(k=>k.toLowerCase()===e.name.toLowerCase());throw E(n,alt?`${e.name} doesn't have a value yet. Names are case sensitive. Did you mean ${alt}?`:`${e.name} doesn't have a value yet. Give it one first, like ${e.name} = 0 or store user input as ${e.name}.`)}
+    case 'neg':return -num(ev(e.a,n),n,'-');
+    case 'not':return !truth(ev(e.a,n),n,'not');
+    case 'fn':{const a=e.a.map(x=>num(ev(x,n),n,e.f));if(e.f==='sqrt'){if(a[0]<0)throw E(n,`You can't take the square root of a negative number (${show(a[0])}).`);return Math.sqrt(a[0])}if(e.f==='abs')return Math.abs(a[0]);const d=10**(a[1]||0);return Math.round(a[0]*d)/d}
+    case 'bin':{
+      const o=e.o;
+      if(o==='and'||o==='or'){const a=truth(ev(e.a,n),n,o);if(o==='and'&&!a)return false;if(o==='or'&&a)return true;return truth(ev(e.b,n),n,o)}
+      const a=ev(e.a,n),b=ev(e.b,n);
+      if(o==='='||o==='!='){const eq=typeof a==='number'&&typeof b==='number'?Math.abs(a-b)<1e-9:a===b;return o==='='?eq:!eq}
+      if(o==='+'&&(typeof a==='string'||typeof b==='string'))return show(a,n)+show(b,n);
+      if(CMP.includes(o)){if(typeof a==='string'&&typeof b==='string')return o==='>'?a>b:o==='<'?a<b:o==='>='?a>=b:a<=b;num(a,n,o);num(b,n,o);return o==='>'?a>b:o==='<'?a<b:o==='>='?a>=b:a<=b}
+      num(a,n,o);num(b,n,o);
+      if(o==='+')return a+b;if(o==='-')return a-b;if(o==='*')return a*b;if(o==='^')return a**b;
+      if(b===0)throw E(n,'You divided by zero, which has no answer.');
+      return o==='/'?a/b:a%b;
+    }
+  }
+}
+function* runBlock(b){for(const s of b){if(++steps>STEPMAX)throw E(s.n,'Your program ran more than 20 000 steps, so it was stopped. Check for a while loop whose condition never becomes false.');yield{line:s.n};yield* runStmt(s)}}
+function* runStmt(s){
+  if(s.k==='out'){const text=s.items.map(e=>show(ev(e,s.n),s.n)).join('');if(P(s.n))yield{predict:{kind:'out',line:s.n,actual:text}};print(text,'')}
+  else if(s.k==='in'){const v=yield{ask:s.name,line:s.n};vars[s.name]=v;changed=s.name}
+  else if(s.k==='set'){const v=ev(s.e,s.n);if(P(s.n))yield{predict:{kind:'set',line:s.n,name:s.name,actual:v}};vars[s.name]=v;changed=s.name}
+  else if(s.k==='if'){for(const br of s.br){let ok=true;if(br.c){ok=truth(ev(br.c,br.n),br.n,br.n===s.n?'if':'else if');if(P(br.n))yield{predict:{kind:'cond',line:br.n,actual:ok}}}if(ok){yield* runBlock(br.b);break}}}
+  else if(s.k==='rep'){const c=ev(s.e,s.n);if(typeof c!=='number'||!Number.isInteger(c)||c<0)throw E(s.n,'repeat needs a whole number of times, like repeat 5 times.');for(let i=0;i<c;i++){if(i)yield{line:s.n};yield* runBlock(s.b)}}
+  else if(s.k==='while'){while(true){const ok=truth(ev(s.c,s.n),s.n,'while');if(P(s.n,!ok))yield{predict:{kind:'cond',line:s.n,actual:ok}};if(!ok)break;yield* runBlock(s.b);yield{line:s.n}}}
+}
+function print(text,cls){const d=document.createElement('div');d.textContent=text;if(cls)d.className=cls;con.appendChild(d);con.scrollTop=con.scrollHeight}
+function setStatus(t){stat.textContent=t}
+function buttons(){const on=!!gen;$('#bStop').disabled=!on;$('#bRun').textContent=on&&mode==='step'?'Run to end':'Run';$('#bStep').textContent=on?'Next step':'Step'}
+function markLine(line,kind){mark=line?{line,kind}:null;placeMark()}
+function placeMark(){
+  if(!mark){hl.hidden=true;return}
+  const r=paint.children[mark.line-1];if(!r){hl.hidden=true;return}
+  const y=r.offsetTop,h=r.offsetHeight;
+  if(y<code.scrollTop)code.scrollTop=y-PAD;else if(y+h>code.scrollTop+code.clientHeight)code.scrollTop=y+h-code.clientHeight+PAD;
+  hl.hidden=false;hl.dataset.kind=mark.kind;hl.style.top=(y-code.scrollTop)+'px';hl.style.height=h+'px';
+}
+function renderVars(){
+  const ks=Object.keys(vars);
+  if(!ks.length){vbox.innerHTML='<p class="empty">No variables yet. They appear here as soon as your program gives them a value.</p>';return}
+  const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Name</th><th>Value</th><th>Type</th></tr></thead><tbody></tbody>';
+  for(const k of ks){const v=vars[k],tr=document.createElement('tr');if(k===changed)tr.className='chg';for(const x of [k,typeof v==='string'?'"'+v+'"':show(v),tname(v)]){const td=document.createElement('td');td.textContent=x;tr.appendChild(td)}tb.tBodies[0].appendChild(tr)}
+  vbox.replaceChildren(tb);changed=null;
+}
+function pump(val){
+  try{
+    let r=gen.next(val);
+    while(!r.done){
+      const v=r.value;
+      if(v.predict){waiting=true;markLine(v.predict.line,'run');askPredict(v.predict);setStatus(`Line ${v.predict.line}: make your prediction in the console.`+(predN?` Score so far: ${predOK} of ${predN}.`:''));renderVars();buttons();return}
+      if(v.ask){waiting=true;markLine(v.line,'run');askInput(v.ask);setStatus(`Line ${v.line} is waiting. Type a value for ${v.ask} in the console.`);renderVars();buttons();return}
+      if(mode==='step'){markLine(v.line,'run');setStatus(`Paused before line ${v.line}. Press Next step to run it.`);renderVars();buttons();return}
+      r=gen.next();
+    }
+    gen=null;mode=null;markLine(null);print('Program finished.','o-sys');if(predN)print(`Predictions: ${predOK} of ${predN} correct.`,'o-score');setStatus('Finished. Edit your code or press Run again.');renderVars();buttons();
+  }catch(e){fail(e)}
+}
+function fail(e){
+  gen=null;mode=null;waiting=false;$('.ask')?.remove();
+  if(e&&e.line){markLine(e.line,'bad');print(`Line ${e.line}: ${e.msg}`,'o-err');setStatus(`Error on line ${e.line}. Fix it, then press Run.`)}
+  else{markLine(null);print('Something went wrong: '+(e&&e.message||e),'o-err');setStatus('Error.')}
+  renderVars();buttons();
+}
+function askInput(name){
+  const f=document.createElement('div');f.className='ask';
+  f.innerHTML='<label for="ans"></label><input id="ans" autocomplete="off" inputmode="decimal" spellcheck="false"><button type="button">Enter</button>';
+  f.querySelector('label').textContent=name+' =';
+  const inp=f.querySelector('input');
+  const go=()=>{const raw=inp.value.trim();if(!raw){inp.placeholder='Type a value first';inp.focus();return}f.remove();print('› '+raw,'o-in');waiting=false;const s=raw.replace(/[–−]/g,'-');pump(/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):raw)};
+  f.querySelector('button').addEventListener('click',go);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  con.appendChild(f);con.scrollTop=con.scrollHeight;f.querySelector('input').focus({preventScroll:true});
+}
+function focusAsk(){$('.ask input,.ask button')?.focus({preventScroll:true})}
+const norm=x=>String(x).toLowerCase().replace(/[“”"']/g,'').replace(/[–−]/g,'-').replace(/\s+/g,'');
+function sameText(a,b){const sp=x=>norm(x).split(/(-?\d*\.?\d+)/),A=sp(a),B=sp(b);if(A.length!==B.length)return false;const pu=x=>x.replace(/[.,!?;:]/g,'');return A.every((x,i)=>i%2?Math.abs(parseFloat(x)-parseFloat(B[i]))<0.01:pu(x)===pu(B[i]))}
+function judge(p,a){
+  if(p.kind==='cond')return (a==='true')===p.actual;
+  const v=p.actual;
+  if(typeof v==='number'){const x=parseFloat(a.replace(/[–−]/g,'-').replace(/,/g,''));return /^\s*[-–−+]?[\d,]*\.?\d+\s*$/.test(a)&&Math.abs(x-v)<0.01}
+  if(typeof v==='boolean')return norm(a)===String(v);
+  return sameText(a,v);
+}
+const disp=v=>typeof v==='string'?'"'+v+'"':show(v);
+function askPredict(p){
+  const f=document.createElement('div');f.className='ask pred';
+  const lab=document.createElement('label');
+  lab.textContent=p.kind==='set'?`Predict: what will ${p.name} be after line ${p.line}?`:p.kind==='out'?`Predict: what will line ${p.line} show?`:`Predict: is the condition on line ${p.line} true or false?`;
+  f.appendChild(lab);
+  const done=ans=>{
+    f.remove();waiting=false;const ok=judge(p,ans);predN++;if(ok)predOK++;
+    let msg;
+    if(p.kind==='out')msg=ok?'✓ Correct. The output is:':`✗ Not quite. You said: ${ans}  The output is:`;
+    else msg=(ok?'✓ Correct. ':'✗ Not quite. ')+(p.kind==='set'?`${p.name} = ${disp(p.actual)}`:`It is ${p.actual?'true':'false'}.`)+(ok?'':`  (You said ${ans}.)`);
+    print(msg,ok?'o-ok':'o-no');
+    pump();
+  };
+  if(p.kind==='cond'){
+    for(const v of ['true','false']){const b=document.createElement('button');b.type='button';b.textContent=v;b.onclick=()=>done(v);f.appendChild(b)}
+  }else{
+    lab.htmlFor='ans';const i=document.createElement('input');i.id='ans';i.autocomplete='off';i.spellcheck=false;f.appendChild(i);
+    const b=document.createElement('button');b.type='button';b.textContent='Check';f.appendChild(b);
+    const go=()=>{const v=i.value.trim();if(!v){i.placeholder='Type your prediction first';i.focus();return}done(v)};
+    b.addEventListener('click',go);
+    i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+  }
+  con.appendChild(f);con.scrollTop=con.scrollHeight;focusAsk();
+}
+function stop(msg){if(gen){try{gen.return()}catch(e){}gen=null;mode=null;waiting=false;$('.ask')?.remove();if(msg)print(msg,'o-sys');markLine(null);setStatus('Stopped.');buttons()}}
+function start(step){
+  stop();con.replaceChildren();vars=Object.create(null);steps=0;changed=null;pc={};predOK=0;predN=0;
+  let prog;try{prog=parse(code.value)}catch(e){fail(e);return}
+  if(!prog.length){print('Type some pseudocode first, or pick an example.','o-sys');renderVars();return}
+  markLine(null);gen=runBlock(prog);mode=step?'step':'run';setStatus('Running.');buttons();pump();
+}
+$('#bRun').onclick=()=>{if(gen&&mode==='step'){mode='run';if(waiting)focusAsk();else pump()}else start(false)};
+$('#bStep').onclick=()=>{if(gen){mode='step';if(waiting)focusAsk();else pump()}else start(true)};
+$('#bStop').onclick=()=>stop('Program stopped.');
+$('#bClear').onclick=()=>{if(!waiting)con.replaceChildren()};
+
+/* ---------- editor ---------- */
+const KW=new Set(['output','store','user','input','as','if','else','while','repeat','times','and','or','not','mod','true','false','sqrt','round','abs','then']);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hi(src){
+  return src.split('\n').map(l=>{
+    const t=l.trim();
+    if(t.startsWith('#')||t.startsWith('//'))return '<span class="c">'+esc(l)+'</span>';
+    return l.replace(/(["“”][^"“”]*(?:["“”]|$))|([A-Za-z_]\w*)|([^"“”A-Za-z_]+)/g,(m,s,id,o)=>s?esc(s):id?(KW.has(id.toLowerCase())?esc(id):'<b>'+esc(id)+'</b>'):esc(o));
+  }).join('\n');
+}
+function layout(){
+  const sbw=code.offsetWidth-code.clientWidth;paint.style.paddingRight=(PAD+sbw)+'px';
+  gut.innerHTML=[...paint.children].map((r,i)=>`<div style="height:${r.offsetHeight}px">${i+1}</div>`).join('');
+  sync();
+}
+function refresh(){paint.innerHTML=code.value.split('\n').map(l=>'<div class="l">'+(hi(l)||'\u200b')+'</div>').join('');layout();save()}
+function sync(){gut.style.transform=`translateY(${-code.scrollTop}px)`;paint.scrollTop=code.scrollTop;if(mark){const r=paint.children[mark.line-1];if(r){hl.style.top=(r.offsetTop-code.scrollTop)+'px';hl.style.height=r.offsetHeight+'px'}}}
+function insert(text){code.focus();let ok=false;try{ok=document.execCommand('insertText',false,text)}catch(e){}if(!ok)code.setRangeText(text,code.selectionStart,code.selectionEnd,'end');onEdit()}
+function onEdit(){if(gen)stop('Program stopped because the code changed.');if(mark&&mark.kind==='bad')markLine(null);refresh()}
+function setCode(t){code.focus();code.select();insert(t);code.setSelectionRange(0,0);code.scrollTop=0;sync()}
+function lineInfo(){const v=code.value,s=code.selectionStart,ls=v.lastIndexOf('\n',s-1)+1;let le=v.indexOf('\n',s);if(le<0)le=v.length;return{v,s,ls,le,line:v.slice(ls,le)}}
+code.addEventListener('input',onEdit);
+code.addEventListener('scroll',sync);
+code.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();if(e.shiftKey){const{ls,line}=lineInfo();const k=Math.min(4,line.match(/^ */)[0].length);if(k){code.setSelectionRange(ls,ls+k);try{document.execCommand('delete')}catch(x){code.setRangeText('',ls,ls+k)}onEdit()}}else insert('    ')}
+  else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();start(false)}
+  else if(e.key==='Enter'&&!e.shiftKey){const{ls,s,v}=lineInfo();const line=v.slice(ls,s);let ind=line.match(/^ */)[0];if(/^\s*(if|else|while|repeat)\b/i.test(line))ind+='    ';e.preventDefault();insert('\n'+ind)}
+});
+document.querySelectorAll('.cmd').forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.s){insert(b.dataset.s);if(b.dataset.s==='√()'){code.selectionStart=code.selectionEnd=code.selectionStart-1}return}
+  const{ls,le,line}=lineInfo();let ind=line.match(/^ */)[0];if(b.dataset.out&&ind.length>=4)ind=ind.slice(4);
+  const body=b.dataset.t.split('\n').map((l,i)=>(i?ind:'')+l).join('\n');
+  if(!line.trim()){code.setSelectionRange(ls,le);insert(ind+body)}else{code.setSelectionRange(le,le);insert('\n'+ind+body)}
+}));
+$('#ex').addEventListener('change',e=>{const x=EX.find(y=>y.id===e.target.value);e.target.value='';if(!x)return;stop();setCode(x.c);pname.value=x.name;con.replaceChildren();print(`Loaded ${LVL[x.lv]} example: ${x.t}. Press Run.`,'o-sys');vars=Object.create(null);renderVars();setStatus('Example loaded. Ctrl + Z brings back your old code.');save()});
+
+/* ---------- high contrast ---------- */
+const hcB=$('#bHC');
+function setHC(on){document.documentElement.classList.toggle('hc',on);hcB.setAttribute('aria-pressed',on?'true':'false');save()}
+hcB.onclick=()=>setHC(!document.documentElement.classList.contains('hc'));
+const prB=$('#bPred');
+function setPred(on){predictOn=on;prB.setAttribute('aria-pressed',on?'true':'false');save()}
+prB.onclick=()=>{setPred(!predictOn);setStatus(predictOn?'Predict first is on. Press Run or Step, then predict each line before it runs.':'Predict first is off.')};
+
+/* ---------- files ---------- */
+const note=t=>{$('#note').textContent=t};
+function save(){try{localStorage.setItem(KEY,JSON.stringify({code:code.value,name:pname.value,hc:document.documentElement.classList.contains('hc'),pred:predictOn}))}catch(e){}}
+pname.addEventListener('input',save);
+const fname=()=>(pname.value.trim().replace(/[^\w ]+/g,'').replace(/\s+/g,'_')||'program')+'.txt';
+$('#bSave').onclick=()=>{
+  const fn=fname(),data=code.value||' ';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain'}));a.download=fn;a.click();
+  note('Saved '+fn+'. Keep it in your Google Drive.');
+};
+$('#bLoad').onclick=()=>$('#fileIn').click();
+$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{stop();setCode(String(r.result));pname.value=f.name.replace(/\.txt$/i,'');note('Loaded '+f.name);save()};r.readAsText(f);e.target.value=''});
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(code.value);note('Code copied.')}catch(e){code.focus();code.select();note('Press Ctrl + C to copy the selected code.')}};
+let clrArmed=null;
+$('#bClr').onclick=()=>{const b=$('#bClr');
+  if(clrArmed){clearTimeout(clrArmed);clrArmed=null;b.textContent='Clear program';b.classList.remove('warn');stop();setCode('');con.replaceChildren();vars=Object.create(null);renderVars();markLine(null);setStatus('Program cleared. Ctrl + Z brings it back.');save();return}
+  b.textContent='Click again to clear';b.classList.add('warn');clrArmed=setTimeout(()=>{clrArmed=null;b.textContent='Clear program';b.classList.remove('warn')},3000)};
+let armed=null;
+$('#bNew').onclick=()=>{const b=$('#bNew');if(armed){clearTimeout(armed);armed=null;b.textContent='New';b.classList.remove('warn');stop();setCode('');pname.value='my program';con.replaceChildren();vars=Object.create(null);renderVars();note('Started a new program. Ctrl + Z brings back the old one.');save();return}
+  b.textContent='Clear all code?';b.classList.add('warn');armed=setTimeout(()=>{armed=null;b.textContent='New';b.classList.remove('warn')},3000)};
+
+/* ---------- boot ---------- */
+let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(st&&typeof st.code==='string'){code.value=st.code;pname.value=st.name||''}else{code.value=EX[0].c}
+if(st&&st.hc){document.documentElement.classList.add('hc');hcB.setAttribute('aria-pressed','true')}
+if(st&&st.pred){predictOn=true;prB.setAttribute('aria-pressed','true')}
+document.querySelectorAll('.card pre').forEach(p=>{p.innerHTML=hi(p.textContent)});
+refresh();renderVars();
+const edRO=new ResizeObserver(()=>layout());edRO.observe(code);
+try{document.fonts.ready.then(()=>layout())}catch(e){}
+print('Press Run to start your program. Ctrl + Enter also runs it.','o-sys');
+}
+</script>
+<script data-goatcounter="https://dtiet.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
